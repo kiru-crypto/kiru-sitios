@@ -254,7 +254,7 @@ let step=-1, err="", saving=false;
 
 /* Datos de campaña (vienen en el link del anuncio) */
 const Q=new URLSearchParams(location.search);
-const SOLO=Q.get("f")==="1"; const V2=SOLO&&Q.get("v2")==="1"; if(SOLO){document.body.classList.add("solo");step=V2?-1:0;if(V2)document.body.classList.add("v2");}
+const SOLO=Q.get("f")==="1"; const V2=SOLO&&Q.get("v2")!=="0"; if(SOLO){document.body.classList.add("solo");step=V2?-1:0;if(V2)document.body.classList.add("v2");}
 const ORIGEN={utm_source:Q.get("utm_source")||"",utm_campaign:Q.get("utm_campaign")||"",utm_content:Q.get("utm_content")||"",fbclid:Q.get("fbclid")||""};
 /* Seguimiento de abandono (solo tráfico de anuncios): kiru.odoo.com/r/lp<n> — 0 entró, 1-7 pregunta vista, 8 error al enviar, 9 enviado */
 const _lt={};const AD=!!(ORIGEN.fbclid||ORIGEN.utm_source)&&!Q.has("prueba");function lt(n){if(!AD||_lt[n])return;_lt[n]=1;try{(new Image()).src="https://kiru.odoo.com/r/lp"+n}catch(_){}}
