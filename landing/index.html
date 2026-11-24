@@ -273,7 +273,7 @@ function view(){
   if(p.k==="contacto") return head+`<h2>${p.h}</h2>
     <div class="fields">
       <div><label for="f-nombre">Nombre</label><input type="text" id="f-nombre" autocomplete="given-name" value="${esc(S.nombre)}"></div>
-      <div><label for="f-apellido">Apellido (opcional)</label><input type="text" id="f-apellido" autocomplete="family-name" value="${esc(S.apellido)}"></div>
+      <div><label for="f-apellido">Apellido</label><input type="text" id="f-apellido" autocomplete="family-name" value="${esc(S.apellido)}"></div>
       <div><label for="f-wa">WhatsApp (10 dígitos)</label><input type="tel" id="f-wa" autocomplete="tel-national" inputmode="numeric" placeholder="984 123 4567" value="${esc(S.whatsapp)}"></div>
     </div>
     ${err?`<p class="err">${esc(err)}</p>`:""}
@@ -286,7 +286,7 @@ function view(){
 function render(){if(step>=0&&step<PASOS.length)lt(step+1);$("#screen").innerHTML=view();}
 const letras=t=>t.trim().replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g,"").length>=2;
 function normWa(t){let w=String(t).replace(/\D/g,"");if(w.length===13&&w.startsWith("521"))w=w.slice(3);else if(w.length===12&&w.startsWith("52"))w=w.slice(2);return w}
-const listo=()=>letras(S.nombre)&&normWa(S.whatsapp).length===10;
+const listo=()=>letras(S.nombre)&&letras(S.apellido)&&normWa(S.whatsapp).length===10;
 document.addEventListener("input",e=>{if(!e.target.closest("#f-nombre,#f-apellido,#f-wa"))return;guardarCampos();const b=$("#b-send");if(b&&!saving)b.disabled=!listo();});
 function guardarCampos(){const g=id=>{const e=$("#"+id);return e?e.value:""};if($("#f-nombre")){S.nombre=g("f-nombre");S.apellido=g("f-apellido");S.whatsapp=g("f-wa")}}
 
@@ -307,6 +307,7 @@ const gv2=$("#go-v2");if(gv2)gv2.addEventListener("click",()=>{document.body.cla
 async function enviar(){
   const wa=normWa(S.whatsapp);
   if(!letras(S.nombre)){lt(8);err="Escribe tu nombre.";render();$("#f-nombre").focus();return}
+  if(!letras(S.apellido)){lt(8);err="Escribe tu apellido.";render();$("#f-apellido").focus();return}
   if(wa.length!==10){lt(8);err="Revisa tu WhatsApp: debe tener 10 dígitos, por ejemplo 984 123 4567.";render();$("#f-wa").focus();return}
   err="";saving=true;render();
   const fila={
