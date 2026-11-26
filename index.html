@@ -256,8 +256,8 @@ let step=-1, err="", saving=false;
 const Q=new URLSearchParams(location.search);
 const SOLO=Q.get("f")==="1"; const V2=SOLO&&Q.get("v2")!=="0"; if(SOLO){document.body.classList.add("solo");step=V2?-1:0;if(V2)document.body.classList.add("v2");}
 const ORIGEN={utm_source:Q.get("utm_source")||"",utm_campaign:Q.get("utm_campaign")||"",utm_content:Q.get("utm_content")||"",fbclid:Q.get("fbclid")||""};
-/* Seguimiento de abandono (solo tráfico de anuncios): kiru.odoo.com/r/lp<n> — 0 entró, 1-7 pregunta vista, 8 error al enviar, 9 enviado */
-const _lt={};const AD=!!(ORIGEN.fbclid||ORIGEN.utm_source)&&!Q.has("prueba");function lt(n){if(!AD||_lt[n])return;_lt[n]=1;try{(new Image()).src="https://kiru.odoo.com/r/lp"+n}catch(_){}}
+/* Seguimiento de abandono (solo tráfico de anuncios): una fila por paso en la pestaña «Landing» del SRC (Apps Script, tipo "evento") — 0 portada, 1 tocó Cotiza / pregunta 1, 2-7 preguntas, 8 error al enviar, 9 enviado */
+const _lt={};const AD=!!(ORIGEN.fbclid||ORIGEN.utm_source)&&!Q.has("prueba");const SID=Math.random().toString(36).slice(2,10);function lt(n){if(!AD||_lt[n]||!LEAD_URL)return;_lt[n]=1;try{fetch(LEAD_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"evento",sid:SID,paso:n,fuente:ORIGEN.utm_source,anuncio:ORIGEN.utm_content})})}catch(_){}}
 lt(0);
 
 const $=s=>document.querySelector(s);
