@@ -233,20 +233,12 @@ const LEAD_URL="https://script.google.com/macros/s/AKfycbyPxz7iZikEmNlYQPzhr8ySz
 /* Valores iguales a los del registro y el cuestionario (TIPOS, USOS, códigos de paquete) */
 const PASOS=[
   {k:"paquete",h:"¿Qué necesitas para tu propiedad?",o:[
-    {v:"LM",t:"Llave en mano",d:"Muebles, deco, blancos, electrodomésticos y cocina. Lista para usar."},
+    {v:"LM",t:"Llave en mano",d:"Amueblamiento completo, lista para vivir o rentar."},
     {v:"MD",t:"Muebles y decoración",d:"Mobiliario, deco, arte, plantas e iluminación."},
     {v:"REM",t:"Remodelación u obra",d:"Pisos, cocina, baños, muebles a medida."},
-    {v:"",t:"Todavía no sé",d:"Te ayudamos a elegir."}]},
-  {k:"tipo",h:"¿Qué tipo de propiedad es?",o:[
-    {v:"Apartamento",t:"Departamento"},{v:"Casa",t:"Casa"},{v:"Villa",t:"Villa"},{v:"Hotel / boutique",t:"Hotel o proyecto boutique"}]},
-  {k:"recamaras",h:"¿Cuántas recámaras tiene?",two:true,o:[
-    {v:"0",t:"Studio"},{v:"1",t:"1"},{v:"2",t:"2"},{v:"3",t:"3"},{v:"4",t:"4"},{v:"5",t:"5 o más"}]},
-  {k:"uso",h:"¿Para qué la vas a usar?",o:[
-    {v:"Uso propio",t:"Para vivir"},{v:"Renta",t:"Para rentar"},{v:"Ambos: uso propio y renta",t:"Para vivir y rentar"}]},
-  {k:"zona",h:"¿Dónde está?",o:[
-    {v:"Playa del Carmen",t:"Playa del Carmen"},{v:"Tulum",t:"Tulum"},{v:"Puerto Morelos",t:"Puerto Morelos"},{v:"Cancún",t:"Cancún"},{v:"Otra",t:"Otra zona"}]},
-  {k:"etapa",h:"¿En qué etapa va?",o:[
-    {v:"En construcción / preventa",t:"En construcción o preventa"},{v:"Entregada, vacía",t:"Ya me la entregaron, está vacía"},{v:"Amueblada, renovar",t:"Ya está amueblada, quiero renovarla"}]},
+    {v:"",t:"Todavía no lo sé",d:"Te ayudamos a elegir."}]},
+  {k:"zona",h:"¿Dónde está tu propiedad?",o:[
+    {v:"Playa del Carmen",t:"Playa del Carmen"},{v:"Tulum",t:"Tulum"},{v:"Puerto Morelos",t:"Puerto Morelos"},{v:"Otra",t:"Otra zona"}]},
   {k:"contacto",h:"¿Cómo te contactamos?"}
 ];
 const S={nombre:"",apellido:"",whatsapp:""};
@@ -257,7 +249,7 @@ const Q=new URLSearchParams(location.search);
 const SOLO=Q.get("f")==="1"; const V2=SOLO&&Q.get("v2")!=="0"; if(SOLO){document.body.classList.add("solo");step=V2?-1:0;if(V2)document.body.classList.add("v2");}
 const ORIGEN={utm_source:Q.get("utm_source")||"",utm_campaign:Q.get("utm_campaign")||"",utm_content:Q.get("utm_content")||"",fbclid:Q.get("fbclid")||""};
 /* Seguimiento de abandono (solo tráfico de anuncios): una fila por paso en la pestaña «Landing» del SRC (Apps Script, tipo "evento") — 0 portada, 1 tocó Cotiza / pregunta 1, 2-7 preguntas, 8 error al enviar, 9 enviado */
-const _lt={};const AD=!!(ORIGEN.fbclid||ORIGEN.utm_source)&&!Q.has("prueba");const SID=Math.random().toString(36).slice(2,10);function lt(n){if(!AD||_lt[n]||!LEAD_URL)return;_lt[n]=1;try{fetch(LEAD_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"evento",sid:SID,paso:n,fuente:ORIGEN.utm_source,anuncio:ORIGEN.utm_content})})}catch(_){}}
+const _lt={};const AD=!!(ORIGEN.fbclid||ORIGEN.utm_source)&&!Q.has("prueba");const SID=Math.random().toString(36).slice(2,10);function lt(n){if(!AD||_lt[n]||!LEAD_URL)return;_lt[n]=1;try{fetch(LEAD_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tipo:"evento",sid:SID,paso:n,que:(n===0?"Vio la portada":n===9?"Enviado":n===8?"Error al enviar":(PASOS[n-1]?("Pregunta "+n+": "+PASOS[n-1].h):"")),fuente:ORIGEN.utm_source,anuncio:ORIGEN.utm_content})})}catch(_){}}
 lt(0);
 
 const $=s=>document.querySelector(s);
