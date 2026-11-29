@@ -288,11 +288,12 @@ const M2_OPC=["Hasta 50 m²","50 – 80 m²","80 – 120 m²","120 – 180 m²",
 const PISOS=["Planta baja","1","2","3","4 o más"]; const esLM=()=>S.paquete==="Llave en mano"&&!ARQ&&!OBRA; function lmHTML(){if(!esLM())return "";return `<div class="q"><span class="q-label">¿En qué piso está la unidad?</span>${chips_one(PISOS,S.piso,"piso")}</div>${esST()?"":`<div class="q"><span class="q-label">¿Quieres TV en las recámaras?</span>${chips_one(["Sí","No"],S.tvrec,"tvrec")}</div>`}`} const VENT_OPC=["Persianas enrollables","Cortinas de tela","Que lo recomiende Kiru"]; const pideVent=()=>!ARQ&&!OBRA&&(S.paquete==="Llave en mano"||(S.paquete==="Muebles y deco"&&S.cortmd==="Sí")); function ventHTML(){return pideVent()?`<div class="q"><span class="q-label">¿Qué prefieres en las ventanas? <em>· persianas: prácticas y económicas · cortinas: más cálidas y decorativas</em></span>${chips_one(VENT_OPC,S.ventpref,"ventpref")}</div>`:""} const OBRA_OPC=["Pisos","Iluminación","Muebles hechos a medida","Cocina","Baños"]; function extrasHTML(){return `${S.paquete==="Muebles y deco"?`<div class="q"><span class="q-label">¿Sumamos cortinas y persianas?</span>${chips_one(["Sí","No"],S.cortmd,"cortmd")}</div>`:""}${ventHTML()}<div class="q"><span class="q-label">¿También quieres cambiar algo de obra? <em>· pisos, iluminación, a medida, cocina o baños</em></span>${chips_one(["Sí","No"],S.obraq,"obraq")}${S.obraq==="Sí"?`<div class="follow"><div class="follow-q">¿Qué te gustaría cambiar? <small>· se cotiza aparte</small></div>${chips(OBRA_OPC,S.obrasel,"obrasel")}<input type="text" id="f-obratxt" placeholder="Detalle opcional (ej.: piso de la sala y closet de la recámara)" value="${esc(S.obratxt)}"></div>`:""}</div>`} function propHTML(){return `<div class="q"><span class="q-label">Baños</span>${chips_one(BANOS_OPC,S.pbanos,"pbanos")}</div><div class="q"><span class="q-label">¿Tiene exterior?</span>${chips_one(EXT_OPC,S.pext,"pext")}</div>`}
 const chips_one=(list,sel,key)=>`<div class="chips">${list.map(v=>`<button type="button" class="chip" data-one="${key}" data-v="${esc(v)}" aria-pressed="${sel===v}">${esc(v)}</button>`).join("")}</div>`;
 const CAMAS=["King","Queen","Matrimonial","2 individuales","Litera","Sofá cama"];
-const esST=()=>/-ST(-|$)/i.test(PRE.id||"")||(PRE.lead&&PRE.rec==="0");
+const pideRec=()=>!!PRE.lead&&!/^[0-5]$/.test(PRE.rec)&&!/-(ST|\d+R)(-|$)/i.test(PRE.id||"");
+const esST=()=>/-ST(-|$)/i.test(PRE.id||"")||(PRE.lead&&(PRE.rec==="0"||S.recs_i==="Estudio"));
 const codeRec=()=>{const m=(PRE.id||"").match(/-(\d+)R(-|$)/i);return m?String(Math.min(+m[1],5)):""};
 const nRec=()=>{if(esST())return 1;if(S.recs_i===undefined&&codeRec())S.recs_i=codeRec();return parseInt(S.recs_i)||0};
 const recLabels=()=>{if(esST())return ["Área de descanso"];const n=nRec();return Array.from({length:n},(_,i)=>n===1?"Recámara":"Recámara "+(i+1))};
-function camasHTML(){const askN=!esST();nRec();return `${askN?`<div class="q"><span class="q-label">¿Cuántas recámaras vamos a amueblar?</span>${opts(["1","2","3","4","5"],S.recs_i,"recs_i")}</div>`:""}${recLabels().length?`<div class="q"><span class="q-label">¿Qué cama va en cada ${esST()?"espacio":"recámara"}?</span>${recLabels().map(r=>`<div class="sub-q"><span class="q-sub">${esc(r)}</span><div class="chips">${CAMAS.map(v=>`<button type="button" class="chip" data-cama="${esc(r)}" data-v="${esc(v)}" aria-pressed="${(S.camas||{})[r]===v}">${esc(v)}</button>`).join("")}</div></div>`).join("")}</div>`:""}`}
+function camasHTML(){const askN=pideRec()||!esST();nRec();return `${askN?`<div class="q"><span class="q-label">¿Cuántas recámaras tiene?</span>${opts(pideRec()?["Estudio","1","2","3","4","5"]:["1","2","3","4","5"],S.recs_i,"recs_i")}</div>`:""}${recLabels().length?`<div class="q"><span class="q-label">¿Qué cama va en cada ${esST()?"espacio":"recámara"}?</span>${recLabels().map(r=>`<div class="sub-q"><span class="q-sub">${esc(r)}</span><div class="chips">${CAMAS.map(v=>`<button type="button" class="chip" data-cama="${esc(r)}" data-v="${esc(v)}" aria-pressed="${(S.camas||{})[r]===v}">${esc(v)}</button>`).join("")}</div></div>`).join("")}</div>`:""}`}
 
 const S={mat:{},sensacion:"",terreno:"",tubicacion:"",tm2:"",construir:"",cm2:"",recs:"",banos:"",extras:[],obra:[],m2:"",planos:"",vive:"",permisos:"",paquete:"",nombre:"",contacto:"",ubicacion:"",tipo:"",uso:"",espacios:[],estilos:[],colores:[],donde:[],term:{},muros:"",interv:Object.fromEntries(INTERV.map(i=>[i,"No"])),idet:{},itxt:{},presupuesto:"",plazo:"",notas:"",piso:"",tvrec:"",obraq:"No",obrasel:[],obratxt:"",cortmd:"No",ventpref:""};
 const PRE=(()=>{let q;try{q=new URLSearchParams(location.search)}catch(_){q=new URLSearchParams("")}
@@ -305,6 +306,7 @@ if(PRE.lead){S.nombre=PRE.nombre;S.contacto=PRE.tel;S.ubicacion=PRE.zona;S.tipo=
 let OBRA=/-(ARQ|REM)\b/i.test(PRE.id)||PRE.paquete==="Arquitectura / diseño"||PRE.rem;
 let ARQ=/-ARQ\b/i.test(PRE.id)||(PRE.paquete==="Arquitectura / diseño"&&!/-REM\b/i.test(PRE.id));
 const EXPRESS=()=>!!PRE.lead&&!ARQ&&!OBRA; /* leads de la landing: cuestionario corto */
+const faltaUnidad=()=>!PRE.tipo||pideRec()||!PRE.uso; /* lo que la landing ya no pregunta */
 if(OBRA&&PRE.paquete==="Arquitectura / diseño")S.paquete="";
 if(!S.paquete&&!OBRA){if(/-LM\b/i.test(PRE.id))S.paquete="Llave en mano";else if(/M&D/i.test(PRE.id))S.paquete="Muebles y deco";}
 const matsHTML=()=>Object.entries(TERM).map(([g,l])=>`<div class="blk"><div class="blk-h">${g}<small>opcional</small></div><div class="mats">${l.map(v=>`<button type="button" class="mat" data-multi="term:${g}" data-v="${esc(v)}" aria-pressed="${(S.term[g]||[]).includes(v)}">${FOTOS[g+":"+v]?`<img class="swatch" src="${FOTOS[g+":"+v]}" alt="">`:`<svg class="swatch" viewBox="0 0 100 100" aria-hidden="true">${MUESTRAS[v]||""}</svg>`}<span>${esc(v)}</span></button>`).join("")}</div></div>`).join(""); const ST=()=>ARQ
@@ -312,7 +314,7 @@ const matsHTML=()=>Object.entries(TERM).map(([g,l])=>`<div class="blk"><div clas
   :OBRA
   ?["intro","proyecto","obra","inmueble","plano","estilo","colores","terminaciones","presupuesto","amueblar","resumen","listo"]
   :EXPRESS()
-  ?["intro","plano","estilo","colores","presupuesto","resumen","listo"]
+  ?["intro",...(PRE.paquete?[]:["paquete"]),...(faltaUnidad()?["unidad"]:[]),"plano","estilo","colores","presupuesto","resumen","listo"]
   :["intro","paquete","proyecto","plano","estilo","colores","presupuesto","resumen","listo"].filter(k=>!(k==="paquete"&&PRE.paquete));
 const primerNombre=()=>(S.nombre||"").trim().split(/\s+/)[0]||"";
 let step=0, err="", saving=false, ownerView=false, responses=[];
@@ -329,7 +331,7 @@ function view(){
   if(ownerView) return ownerHTML();
   if(k==="intro") return `
     <h1>${PRE.nombre?`Hola ${esc(primerNombre())}, cuéntanos cómo imaginas tu espacio`:"Cuéntanos cómo imaginas tu espacio"}</h1>
-    <p class="lead">Son ${["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"][ST().length-2]} pasos cortos${EXPRESS()?". Te toma unos 2 minutos":""}. Toca lo que te guste, no hay respuestas incorrectas. ${ARQ?"Con esto preparamos una primera propuesta para tu proyecto.":OBRA?"Con esto preparamos una primera propuesta para tu obra.":"Con esto armamos una primera propuesta de mobiliario y decoración a tu medida."}</p>
+    <p class="lead">Son ${["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once"][ST().length-2]} pasos cortos${EXPRESS()?". Te toma unos 2 minutos":""}. Toca lo que te guste, no hay respuestas incorrectas. ${ARQ?"Con esto preparamos una primera propuesta para tu proyecto.":OBRA?"Con esto preparamos una primera propuesta para tu obra.":"Con esto armamos una primera propuesta de mobiliario y decoración a tu medida."}</p>
     <ul class="intro-list">${ARQ?`
       <li><b>3 min</b> Tu terreno y qué quieres construir</li>
       <li><b>3 min</b> Estilo, colores y terminaciones</li>
@@ -337,13 +339,18 @@ function view(){
       <li><b>3 min</b> Tu proyecto, qué quieres cambiar y el estado del inmueble</li>
       <li><b>3 min</b> Estilo, colores y terminaciones</li>
       <li><b>1 min</b> Presupuesto, tiempos y si también amueblamos</li>`:`
-      ${EXPRESS()?`<li><b>·</b> El plano, si lo tienes</li>
+      ${EXPRESS()?`${faltaUnidad()?`<li><b>·</b> Tu propiedad: tipo, recámaras y uso</li>`:""}<li><b>·</b> El plano, si lo tienes</li>
       <li><b>·</b> Estilo, colores y materiales</li>
       <li><b>·</b> Presupuesto y tiempos</li>`:`<li><b>1 min</b> Tu unidad: recámaras, camas y piso</li>
       <li><b>2 min</b> Estilo, colores y materiales</li>
       <li><b>1 min</b> Presupuesto y tiempos</li>`}`}
     </ul>
     `;
+  if(k==="unidad") return `
+    <h2>Tu propiedad</h2>
+    ${PRE.tipo?"":`<div class="q"><span class="q-label">Tipo de propiedad</span>${opts(TIPOS,S.tipo,"tipo")}</div>`}
+    ${pideRec()?`<div class="q"><span class="q-label">¿Cuántas recámaras tiene?</span>${opts(["Estudio","1","2","3","4","5"],S.recs_i,"recs_i")}</div>`:""}
+    ${PRE.uso?"":`<div class="q"><span class="q-label">¿Para qué la vas a usar?</span>${opts(USOS,S.uso,"uso")}</div>`}`;
   if(k==="plano") return `
     <h2>El plano</h2>
     <p class="lead">Con el plano medimos bien cada espacio y tu cotización sale más precisa.</p>
@@ -360,6 +367,7 @@ function view(){
       <input type="text" id="f-ubicacion" placeholder="Ubicación del proyecto (ej. Tulum, Aldea Zamá)" value="${esc(S.ubicacion)}">
     </div>
     <div class="q"><span class="q-label">Tipo de propiedad</span>${opts(TIPOS,S.tipo,"tipo")}</div>`}
+    ${(PRE.lead&&!PRE.tipo)?`<div class="q"><span class="q-label">Tipo de propiedad</span>${opts(TIPOS,S.tipo,"tipo")}</div>`:""}
     ${PRE.uso?"":`<div class="q"><span class="q-label">¿Para qué la vas a usar?</span>${opts(USOS,S.uso,"uso")}</div>`}
     ${(ARQ||esLM())?"":`<div class="q"><span class="q-label">${OBRA?"Espacios a intervenir":"Espacios a diseñar"} <em>· elige todos los que apliquen</em></span>${espaciosHTML()}</div>`}${(!ARQ&&!OBRA)?camasHTML():""}${(!ARQ&&!OBRA&&PRE.sp)?propHTML():""}${lmHTML()}`;
   if(k==="paquete") return `
@@ -545,10 +553,13 @@ function faltante(k){
   const v=x=>String(x||"").trim();
   if(k==="proyecto"){
     if(!PRE.id&&!PRE.lead){if(!v(S.nombre))return "Escribe tu nombre para continuar.";if(!v(S.contacto))return "Escribe tu WhatsApp o email.";if(!v(S.ubicacion))return "Escribe la ubicación del proyecto.";if(!S.tipo)return "Elige el tipo de propiedad.";}
+    if(PRE.lead&&!S.tipo)return "Elige el tipo de propiedad.";
     if(!S.uso)return "Elige para qué la vas a usar.";
+    if(!ARQ&&!OBRA&&pideRec()&&!S.recs_i)return "Elige cuántas recámaras tiene.";
     if(!ARQ&&!esLM()&&!S.espacios.length)return OBRA?"Elige los espacios a intervenir.":"Elige los espacios a diseñar.";
     if(!ARQ&&!OBRA&&PRE.sp){if(!S.pbanos)return "Elige cuántos baños tiene.";if(!S.pext)return "Elige si tiene exterior.";}
     if(!ARQ&&!OBRA){if(!recLabels().length)return "Elige cuántas recámaras tiene.";const r=recLabels().find(r=>!(S.camas||{})[r]);if(r)return "Elige la cama de "+r+".";}}
+  if(k==="unidad"){if(!S.tipo)return "Elige el tipo de propiedad.";if(pideRec()&&!S.recs_i)return "Elige cuántas recámaras tiene.";if(!S.uso)return "Elige para qué la vas a usar.";}
   if(k==="plano"){if(S.leyendo)return "Espera a que termine de cargar el archivo.";if(!S.planos)return "Elige si tienes plano.";if(S.planos==="Sí"&&!S.planoFile)return "Sube el plano (PDF o foto).";if(S.planos==="No"&&!OBRA&&!EXPRESS()&&!S.m2r)return "Elige los m² aproximados.";}
   if(k==="paquete"&&!S.paquete)return "Elige un paquete para continuar.";
   if(k==="estilo"&&!S.estilos.length)return "Elige al menos un estilo.";
@@ -579,7 +590,7 @@ async function submit(){volcarExtras();
     "Espacios":(esLM()&&!S.espacios.length)?"Todos los espacios":j(S.espacios),"Estilos":j(S.estilos),"Colores":j(S.colores),"Dónde van los colores":j(S.donde),
     "Fachada":j(S.mat["Fachada"]),"Pisos":j(S.mat["Pisos"]),"Cancelería":j(S.mat["Ventanas y cancelería"]),"Carácter":S.sensacion,"Madera":j(S.term["Madera"]),"Piedra":j(S.term["Piedra"]),"Metales":j(S.term["Metales"]),"Textiles":j(S.term["Textiles"]),
     "Muros":S.muros,"Intervenir además":intervTxt(S),
-    "Presupuesto":S.presupuesto,"Plazo":S.plazo,"Baños":PRE.sp?(S.pbanos||""):"","Exterior":PRE.sp?(S.pext||""):"","Metros cuadrados":PRE.sp?"":(S.m2||S.m2r||""),"Recámaras":(!ARQ&&!OBRA&&!esST())?(S.recs_i||""):"","Camas":EXPRESS()?"Propone KIRU":(!ARQ&&!OBRA)?recLabels().map(r=>r+": "+((S.camas||{})[r]||"")).join(" · "):"","Notas":[S.notas,(S.obraq==="Sí"&&S.obratxt)?"Obra: "+S.obratxt:""].filter(Boolean).join(" · "),"Piso":esLM()?S.piso:"","TV en recámaras":(esLM()&&!esST())?S.tvrec:"","Cortinas o persianas":pideVent()?S.ventpref:"",
+    "Presupuesto":S.presupuesto,"Plazo":S.plazo,"Baños":PRE.sp?(S.pbanos||""):"","Exterior":PRE.sp?(S.pext||""):"","Metros cuadrados":PRE.sp?"":(S.m2||S.m2r||""),"Recámaras":(!ARQ&&!OBRA)?(esST()?(pideRec()?"Estudio":""):(S.recs_i||"")):"","Camas":EXPRESS()?"Propone KIRU":(!ARQ&&!OBRA)?recLabels().map(r=>r+": "+((S.camas||{})[r]||"")).join(" · "):"","Notas":[S.notas,(S.obraq==="Sí"&&S.obratxt)?"Obra: "+S.obratxt:""].filter(Boolean).join(" · "),"Piso":esLM()?S.piso:"","TV en recámaras":(esLM()&&!esST())?S.tvrec:"","Cortinas o persianas":pideVent()?S.ventpref:"",
     "Tipo de proyecto":ARQ?"Arquitectura (desde cero)":OBRA?"Remodelación":"Interiores","Terreno":[S.terreno,S.tubicacion,S.tm2].filter(Boolean).join(" · "),"Construir":[S.construir,S.cm2,S.recs&&(S.recs+" rec."),S.banos&&(S.banos+" baños"),j(S.extras)].filter(Boolean).join(" · "),"Obra":j(S.obra),"Planos":S.planos==="Sí"?"Sí (subido)":S.planos,"Vive durante la obra":S.vive,"Permisos":S.permisos
   };
   try{
